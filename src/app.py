@@ -5,6 +5,7 @@ import sys
 import flet as ft
 
 from src.bible_db import BibleDB
+from src import projector as projector_module
 from src.state import AppState
 from src.ui.book_view import BookView
 from src.ui.number_grid import NumberGrid
@@ -19,7 +20,7 @@ def main(page: ft.Page) -> None:
     page.bgcolor = "#1E1E1E"
 
     state = AppState()
-    db_path = Path(__file__).resolve().parent.parent / "bible.db"
+    db_path = get_db_path()
     if not db_path.exists():
         page.add(
             ft.Container(
@@ -872,25 +873,43 @@ def main(page: ft.Page) -> None:
         verse_value = max(1, min(max_verse, verse_value))
         projector_verse_field.value = str(verse_value)
         close_projector_dialog()
-        project_root = Path(__file__).resolve().parent.parent
-        subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "src.projector",
-                "--db",
-                str(db_path),
-                "--lang",
-                state.current_language,
-                "--book",
-                state.selected_book,
-                "--chapter",
-                str(state.selected_chapter),
-                "--verse",
-                str(verse_value),
-            ],
-            cwd=str(project_root),
-        )
+        if getattr(sys, "frozen", False):
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    "--projector",
+                    "--db",
+                    str(db_path),
+                    "--lang",
+                    state.current_language,
+                    "--book",
+                    state.selected_book,
+                    "--chapter",
+                    str(state.selected_chapter),
+                    "--verse",
+                    str(verse_value),
+                ]
+            )
+        else:
+            project_root = Path(__file__).resolve().parent.parent
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "src.projector",
+                    "--db",
+                    str(db_path),
+                    "--lang",
+                    state.current_language,
+                    "--book",
+                    state.selected_book,
+                    "--chapter",
+                    str(state.selected_chapter),
+                    "--verse",
+                    str(verse_value),
+                ],
+                cwd=str(project_root),
+            )
 
     def handle_resize(e: ft.ControlEvent) -> None:
         if e.page.width:
@@ -931,5 +950,19 @@ def main(page: ft.Page) -> None:
     refresh()
 
 
+def get_db_path() -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(sys._MEIPASS) / "bible.db"
+    return Path(__file__).resolve().parent.parent / "bible.db"
+
+
+def run_projector_from_args() -> None:
+    argv = [arg for arg in sys.argv[1:] if arg != "--projector"]
+    projector_module.run_cli(argv)
+
+
 if __name__ == "__main__":
-    ft.app(target=main)
+    if "--projector" in sys.argv:
+        run_projector_from_args()
+    else:
+        ft.app(target=main)

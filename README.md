@@ -35,3 +35,16 @@ venv\\Scripts\\python.exe src\\app.py
 - The JSON files (`kjv.json`, `swahili-bible-edition.json`) are required to build the database.
 - Search uses SQLite FTS; rebuild the DB if you update the JSON data.
 - Projector mode is launched from Reader mode via the header icon.
+
+## Build Executables (PyInstaller)
+Linux:
+```bash
+bash build_linux.sh
+```
+
+Windows (PowerShell):
+```powershell
+.\build_windows.ps1
+```
+
+The output will be in `dist/`.

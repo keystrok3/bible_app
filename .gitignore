@@ -16,3 +16,10 @@ bible.db
 # Flet / tooling
 *.log
 .DS_Store
+
+dist/
+*.sh
+*.spec
+*.ps1
+
+build/

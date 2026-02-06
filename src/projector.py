@@ -6,18 +6,18 @@ import flet as ft
 from src.bible_db import BibleDB
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Bible Projector Mode")
     parser.add_argument("--db", required=True)
     parser.add_argument("--lang", required=True)
     parser.add_argument("--book", required=True)
     parser.add_argument("--chapter", type=int, required=True)
     parser.add_argument("--verse", type=int, required=True)
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
-def main(page: ft.Page) -> None:
-    args = parse_args()
+def main(page: ft.Page, argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
     db = BibleDB(Path(args.db))
 
     page.title = "Projector Mode"
@@ -119,5 +119,9 @@ def main(page: ft.Page) -> None:
     update_display()
 
 
+def run_cli(argv: list[str] | None = None) -> None:
+    ft.app(target=lambda page: main(page, argv))
+
+
 if __name__ == "__main__":
-    ft.app(target=main)
+    run_cli()
